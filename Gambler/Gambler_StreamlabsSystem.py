@@ -12,12 +12,14 @@ import time
 import json
 import clr
 clr.AddReference("System")
-from System.Net import WebClient
+from System.Net import WebClient, ServicePointManager
+from System.Net.Security import RemoteCertificateValidationCallback
+from System.Text import Encoding
 
 MONEDA = "Moneda Calva"
 MONEDAS = "Monedas Calvas"
 AYUDA = "Usa !gamble [cantidad]: Apuesta tus "+MONEDAS+" en la tragaperras 🎰.Si salen 3 ⭐, la recompensa es x2.5 Si salen 3 emojis iguales, la recompensa es x2. Si salen 2 emojis iguales, la recompensa es x1.5, y si no, perderás. Puedes usar los comandos !gamble, !apuesta o !gmb\nPara consultar tus "+MONEDAS+", usa !monedas"
-SERVER_REPRODUCCION_SONIDO = "http://192.168.1.189:5000"
+SERVER_REPRODUCCION_SONIDO = "https://192.168.1.189"
 SERVER_CONTROL = "http://192.168.1.188:5000"
 COMANDO_CANJEAR = "!canjear"
 COMANDOS = ["!gamble", "!apuesta", "!gmb", COMANDO_CANJEAR]
@@ -32,7 +34,10 @@ slots = ["❤️", "😎", "⭐", "👽"]
 ultimo_uso = {}
 # random.seed(int(time.time() * 1000) % 1000000)
 
+def ignore_ssl(sender, certificate, chain, sslPolicyErrors):
+    return True
 
+ServicePointManager.ServerCertificateValidationCallback = RemoteCertificateValidationCallback(ignore_ssl)
 
 def http_get(url):
     client = WebClient()

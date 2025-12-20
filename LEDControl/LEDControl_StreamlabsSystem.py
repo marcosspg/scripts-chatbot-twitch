@@ -2,8 +2,14 @@
 from time import time
 import clr
 clr.AddReference("System")
-from System.Net import WebClient
+from System.Net import WebClient, ServicePointManager
+from System.Net.Security import RemoteCertificateValidationCallback
 from System.Text import Encoding
+
+
+
+
+
 import json
 from time import sleep
 
@@ -17,7 +23,7 @@ Version = "1.0.0";
 COMANDOS = ["!led", "!leds"]
 COOLDOWN = 5*60 #Segundos
 # COOLDOWN = 2 #Segundos
-RGB_ENDPOINT_COLOR = "http://192.168.1.189:5000/rgb_establecerColor"
+RGB_ENDPOINT_COLOR = "https://192.168.1.189/rgb_establecerColor"
 STREAMER_NAME = "marcosnodefotos"
 
 lastTimeExecuted = 0
@@ -43,6 +49,10 @@ efectosValidos = [
 ]
 
 
+def ignore_ssl(sender, certificate, chain, sslPolicyErrors):
+    return True
+
+ServicePointManager.ServerCertificateValidationCallback = RemoteCertificateValidationCallback(ignore_ssl)
 
 def http_post(url, data):
     client = WebClient()
